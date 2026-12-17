@@ -29,6 +29,10 @@ int main(int argc, char const *argv[])
             gap_buffer_delete(&gap_buffer);
         }
 
+        if (IsKeyPressed(KEY_ENTER)) {
+            gap_buffer_insert(&gap_buffer, '\n');
+        }
+
         if (IsKeyPressed(KEY_LEFT)) {
             move_gap(&gap_buffer, gap_buffer.gap_start - 1);
         } else if (IsKeyPressed(KEY_RIGHT)) {
@@ -46,19 +50,31 @@ int main(int argc, char const *argv[])
 
         Vector2 draw_pos = {.x = 0, .y = 0};
         for (size_t i = 0; i < gap_buffer.gap_start; i++) {
-            DrawTextCodepoint(font, gap_buffer.arr[i], draw_pos, font_size, font_color);
-            draw_pos.x += char_width;
+            char curr_char = gap_buffer.arr[i];
+            if (curr_char == '\n') {
+                draw_pos.x = 0;
+                draw_pos.y += (float) font_size;
+            } else {
+                DrawTextCodepoint(font, curr_char, draw_pos, font_size, font_color);
+                draw_pos.x += char_width;
+            }
         }
 
         draw_cursor(font_size, char_width, draw_pos, font_color);
         
         for (size_t i = gap_buffer.gap_end + 1; i < gap_buffer.capacity; i++) {
-            if (i == gap_buffer.gap_end + 1) {
-                DrawTextCodepoint(font, gap_buffer.arr[i], draw_pos, font_size, background_colour);
+            char curr_char = gap_buffer.arr[i];
+            if (curr_char == '\n') {
+                draw_pos.x = 0;
+                draw_pos.y += (float) font_size;
             } else {
-                DrawTextCodepoint(font, gap_buffer.arr[i], draw_pos, font_size, font_color);
+                if (i == gap_buffer.gap_end + 1) {
+                    DrawTextCodepoint(font, curr_char, draw_pos, font_size, background_colour);
+                } else {
+                    DrawTextCodepoint(font, curr_char, draw_pos, font_size, font_color);
+                }
+                draw_pos.x += char_width;
             }
-            draw_pos.x += char_width;
         }
 
 
